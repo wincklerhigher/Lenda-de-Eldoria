@@ -1,0 +1,379 @@
+@import "tailwindcss";
+
+:root {
+  --bg: #efe6d2;
+  --fg: #2a2118;
+  --muted: #5c4b3a;
+  --frame: #3a2f66;
+  --frame-glow: rgba(58, 47, 102, 0.22);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #120f1c;
+    --fg: #e8e2f5;
+    --muted: #b5a8cf;
+    --frame: #c9a24a;
+    --frame-glow: rgba(201, 162, 74, 0.16);
+  }
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+  margin: 0;
+}
+
+html {
+  scroll-padding-top: env(safe-area-inset-top, 0px);
+}
+
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: "Press Start 2P", ui-monospace, SFMono-Regular, Menlo, monospace;
+  -webkit-user-select: none;
+  user-select: none;
+  touch-action: manipulation;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+.eldoria-shell {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 12px 10px 20px;
+  box-sizing: border-box;
+}
+
+.eldoria-screen-wrap {
+  width: 100%;
+  max-width: 640px;
+  display: flex;
+  justify-content: center;
+}
+
+.eldoria-canvas {
+  width: 100%;
+  max-width: 640px;
+  aspect-ratio: 4 / 3;
+  image-rendering: auto;
+  background: #000;
+  display: block;
+  border: 4px solid var(--frame);
+  border-radius: 6px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.32), 0 0 0 2px #1a1228;
+}
+
+.eldoria-pad {
+  width: 100%;
+  max-width: 460px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px 20px 24px;
+  border: 3px solid #c9a24a;
+  border-radius: 16px;
+  background:
+    repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.16) 0 2px, transparent 2px 9px),
+    linear-gradient(#5b3a1e, #3a2210);
+  box-shadow:
+    inset 0 0 0 2px #2a1708,
+    inset 0 2px 6px rgba(255, 220, 150, 0.25),
+    0 5px 0 #1d1006,
+    0 12px 24px rgba(0, 0, 0, 0.28);
+  touch-action: none;
+}
+
+.eldoria-pad-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.eldoria-util-row {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  padding-top: 2px;
+}
+
+.eldoria-util-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 96px;
+  min-height: 36px;
+  padding: 6px 12px;
+  border: 2px solid #c9a24a;
+  border-radius: 999px;
+  background: linear-gradient(#4a4462, #252136);
+  color: #f5d77a;
+  font: inherit;
+  font-size: 8px;
+  letter-spacing: 0.04em;
+  text-shadow: 0 1px 0 #000;
+  box-shadow: 0 2px 0 #1d1006, inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: transform 80ms ease, filter 120ms ease;
+}
+
+.eldoria-util-btn:hover {
+  filter: brightness(1.12);
+}
+
+.eldoria-util-btn:active {
+  transform: translateY(2px);
+  box-shadow: 0 0 0 #1d1006;
+}
+
+.eldoria-util-btn:disabled {
+  opacity: 0.55;
+  cursor: default;
+  filter: none;
+  transform: none;
+}
+
+.eldoria-util-btn[data-active="true"] {
+  background: linear-gradient(#6e5420, #3f2c0e);
+  color: #fff2be;
+  border-color: #f5d77a;
+}
+
+.eldoria-util-btn:focus-visible,
+.eldoria-dpad-btn:focus-visible,
+.eldoria-action-btn:focus-visible {
+  outline: 3px solid #f5c518;
+  outline-offset: 2px;
+}
+
+.eldoria-dpad {
+  position: relative;
+  display: grid;
+  grid-template-areas:
+    ". u ."
+    "l c r"
+    ". d .";
+  grid-template-columns: repeat(3, 52px);
+  grid-template-rows: repeat(3, 52px);
+  flex-shrink: 0;
+}
+
+.eldoria-dpad-center {
+  grid-area: c;
+  background: radial-gradient(circle, #c9a24a 0 5px, #34304a 6px);
+  border-top: 2px solid #c9a24a;
+  border-bottom: 2px solid #c9a24a;
+}
+
+.eldoria-dpad-btn {
+  width: 52px;
+  height: 52px;
+  padding: 0;
+  border: 2px solid #c9a24a;
+  box-sizing: border-box;
+  background: linear-gradient(#6a6486, #2c2840);
+  color: #f5d77a;
+  font: inherit;
+  font-size: 14px;
+  text-shadow: 0 1px 0 #000;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.25);
+  touch-action: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: filter 80ms ease;
+}
+
+.eldoria-dpad-btn[data-k="up"] {
+  grid-area: u;
+  border-radius: 12px 12px 0 0;
+}
+
+.eldoria-dpad-btn[data-k="down"] {
+  grid-area: d;
+  border-radius: 0 0 12px 12px;
+}
+
+.eldoria-dpad-btn[data-k="left"] {
+  grid-area: l;
+  border-radius: 12px 0 0 12px;
+}
+
+.eldoria-dpad-btn[data-k="right"] {
+  grid-area: r;
+  border-radius: 0 12px 12px 0;
+}
+
+.eldoria-dpad-btn:active,
+.eldoria-dpad-btn[data-pressed="true"] {
+  filter: brightness(1.35);
+}
+
+.eldoria-ab {
+  position: relative;
+  width: 136px;
+  height: 108px;
+  flex-shrink: 0;
+}
+
+.eldoria-action-btn {
+  position: absolute;
+  width: 62px;
+  height: 62px;
+  padding: 0;
+  border-radius: 50%;
+  border: 3px solid #e8c25a;
+  color: #fff;
+  font: inherit;
+  font-size: 15px;
+  text-shadow: 0 2px 0 rgba(0, 0, 0, 0.6);
+  box-shadow:
+    0 4px 0 #1d1006,
+    inset 0 -6px 10px rgba(0, 0, 0, 0.35),
+    inset 0 4px 8px rgba(255, 255, 255, 0.35);
+  touch-action: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 60ms ease, box-shadow 60ms ease;
+}
+
+.eldoria-action-btn[data-k="a"] {
+  right: 0;
+  top: 0;
+  background: radial-gradient(circle at 35% 30%, #ff9d8c, #d02a2a 55%, #7a1010);
+}
+
+.eldoria-action-btn[data-k="b"] {
+  left: 0;
+  top: 32px;
+  background: radial-gradient(circle at 35% 30%, #9cc4ff, #2a5ad0 55%, #10307a);
+}
+
+.eldoria-action-btn:active,
+.eldoria-action-btn[data-pressed="true"] {
+  transform: translateY(3px);
+  box-shadow:
+    0 1px 0 #1d1006,
+    inset 0 -6px 10px rgba(0, 0, 0, 0.35);
+}
+
+.eldoria-action-label {
+  position: absolute;
+  top: calc(100% + 7px);
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 7px;
+  color: #f1dfa8;
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.65);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.eldoria-hint {
+  font-size: 8px;
+  line-height: 1.75;
+  margin: 0;
+  text-align: center;
+  max-width: 480px;
+  color: var(--muted);
+}
+
+.eldoria-pad-landscape-utils {
+  display: none;
+}
+
+@media (orientation: landscape) and (max-height: 600px) {
+  .eldoria-shell {
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+    gap: 14px;
+    overflow: hidden;
+    height: 100dvh;
+    padding: 6px max(10px, env(safe-area-inset-right, 0px)) 6px max(10px, env(safe-area-inset-left, 0px));
+  }
+
+  .eldoria-screen-wrap {
+    order: 1;
+    width: auto;
+    max-width: none;
+    flex: none;
+  }
+
+  .eldoria-canvas {
+    max-width: none;
+    height: auto;
+    width: min(
+      calc((100dvh - 18px) * 4 / 3),
+      calc(100vw - 360px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px))
+    );
+  }
+
+  .eldoria-pad {
+    display: contents;
+  }
+
+  .eldoria-pad-row {
+    display: contents;
+  }
+
+  .eldoria-dpad {
+    order: 0;
+  }
+
+  .eldoria-ab {
+    order: 2;
+  }
+
+  .eldoria-util-row {
+    display: none;
+  }
+
+  .eldoria-pad-landscape-utils {
+    position: fixed;
+    right: max(10px, env(safe-area-inset-right, 0px));
+    top: max(8px, env(safe-area-inset-top, 0px));
+    display: flex;
+    gap: 6px;
+    z-index: 10;
+  }
+
+  .eldoria-pad-landscape-utils .eldoria-util-btn {
+    min-width: auto;
+    min-height: 32px;
+    padding: 4px 8px;
+    font-size: 7px;
+  }
+
+  .eldoria-hint {
+    display: none;
+  }
+
+  .eldoria-action-label {
+    color: var(--fg);
+    text-shadow: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .eldoria-util-btn,
+  .eldoria-dpad-btn,
+  .eldoria-action-btn {
+    transition: none;
+  }
+}

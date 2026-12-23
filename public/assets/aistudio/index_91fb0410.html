@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<title>Lenda de Eldoria</title>
+<meta name="claude:search" content="Jogo de RPG medieval em pixel art no estilo clássico de RPG Maker, jogável no navegador. Explore a vila, converse com moradores, lute por turnos contra slimes, morcegos e goblins e derrote o Rei Slime na caverna. Controles por teclado ou botões na tela.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Eldoria"><meta name="application-name" content="Eldoria"><meta name="theme-color" content="#0a1160">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+@font-face{font-family:"Eldoria Pixel";src:url(press-start-2p.woff2) format("woff2");font-display:swap}
+:root{--bg:#efe6d2;--fg:#2a2118;--btn:#3a2f66;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#120f1c;--fg:#e8e2f5;--btn:#4b3f8f}}
+:root[data-theme="dark"]{--bg:#120f1c;--fg:#e8e2f5;--btn:#4b3f8f}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:"Eldoria Pixel","Press Start 2P",ui-monospace,monospace;display:flex;flex-direction:column;align-items:center;gap:14px;padding:10px 8px 18px;-webkit-user-select:none;user-select:none}
+#c{width:100%;max-width:640px;aspect-ratio:4/3;image-rendering:pixelated;background:#000;display:block;border:3px solid var(--btn);border-radius:4px}
+.pad{width:100%;max-width:420px;box-sizing:border-box;display:flex;justify-content:space-between;align-items:center;padding:16px 22px 28px;border:3px solid #c9a24a;border-radius:14px;background:repeating-linear-gradient(90deg,rgba(0,0,0,.18) 0 2px,transparent 2px 9px),linear-gradient(#5b3a1e,#3a2210);box-shadow:inset 0 0 0 2px #2a1708,inset 0 2px 6px rgba(255,220,150,.25),0 4px 0 #1d1006;touch-action:none}
+.dp{position:relative;display:grid;grid-template-areas:". u ." "l c r" ". d .";grid-template-columns:repeat(3,52px);grid-template-rows:repeat(3,52px)}
+.dp::after{content:"";grid-area:c;background:radial-gradient(circle,#c9a24a 0 5px,#34304a 6px)}
+.dp button[data-k=up]{grid-area:u}.dp button[data-k=left]{grid-area:l}.dp button[data-k=right]{grid-area:r}.dp button[data-k=down]{grid-area:d}
+.ab{position:relative;width:132px;height:100px}
+button{width:52px;height:52px;padding:0;border:2px solid #c9a24a;box-sizing:border-box;background:linear-gradient(#6a6486,#2c2840);color:#f5d77a;font:inherit;font-size:14px;text-shadow:0 1px 0 #000;box-shadow:inset 0 2px 0 rgba(255,255,255,.25);touch-action:none}
+.dp button[data-k=up]{border-radius:12px 12px 0 0}.dp button[data-k=down]{border-radius:0 0 12px 12px}.dp button[data-k=left]{border-radius:12px 0 0 12px}.dp button[data-k=right]{border-radius:0 12px 12px 0}
+button:active{filter:brightness(1.35)}
+button:focus-visible{outline:3px solid #f5c518}
+.ab button{position:absolute;width:62px;height:62px;border-radius:50%;border:3px solid #e8c25a;color:#fff;font-size:16px;text-shadow:0 2px 0 rgba(0,0,0,.6);box-shadow:0 4px 0 #1d1006,inset 0 -6px 10px rgba(0,0,0,.35),inset 0 4px 8px rgba(255,255,255,.35)}
+.ab button[data-k=a]{right:0;top:0;background:radial-gradient(circle at 35% 30%,#ff9d8c,#d02a2a 55%,#7a1010)}
+.ab button[data-k=b]{left:0;top:30px;background:radial-gradient(circle at 35% 30%,#9cc4ff,#2a5ad0 55%,#10307a)}
+.ab button:active{transform:translateY(3px);box-shadow:0 1px 0 #1d1006,inset 0 -6px 10px rgba(0,0,0,.35)}
+.ab button::after{content:attr(data-l);position:absolute;top:100%;left:50%;transform:translateX(-50%);margin-top:6px;font-size:6px;color:#f1dfa8;text-shadow:none;white-space:nowrap}
+p{font-size:8px;line-height:1.6;margin:0;text-align:center;max-width:420px}
+/* Paisagem (celular deitado): D-pad | tela | botões A/B, tudo cabendo na altura */
+@media (orientation:landscape) and (max-height:600px){
+body{flex-direction:row;justify-content:center;align-items:center;gap:12px;box-sizing:border-box;overflow:hidden;height:calc(100vh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));padding:6px max(8px,env(safe-area-inset-right,0px)) 6px max(8px,env(safe-area-inset-left,0px))}
+#c{order:1;flex:none;max-width:none;height:auto;width:min(calc((100vh - 24px)*4/3),calc(100vw - 345px - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px)));width:min(calc((100dvh - 24px)*4/3),calc(100vw - 345px - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px)))}
+.pad{display:contents}
+.dp{order:0;flex:none}
+.ab{order:2;flex:none}
+body>p{display:none}
+.ab button::after{color:var(--fg)}
+}
+</style></head><body>
+<canvas id="c" width="320" height="240"></canvas>
+<div class="pad"><div class="dp"><button data-k="up">▲</button><button data-k="left">◀</button><button data-k="right">▶</button><button data-k="down">▼</button></div><div class="ab"><button data-k="b" data-l="Voltar">B</button><button data-k="a" data-l="Agir">A</button></div></div>
+<p>Setas ou WASD para andar. Z ou Enter para agir. X para voltar.</p>
+<script>
+const C=document.getElementById('c'),g=C.getContext('2d');g.imageSmoothingEnabled=false;
+const T=16,FT='8px "Eldoria Pixel","Press Start 2P",monospace',R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const M=[{enc:y=>y>=8,r:["TTTTTTTTTTTTTTTTTTTT","T..................T","T.^^^^.....^^^^....T","T.####.....####..C.T","T.##D#.....#D##....T","T...=.......=......T","T...=========......T","T...........=......T","T.~~~~......=.TT...T","T.~~~~......=.TT...T","T.~~~~......=......T","T...........=......T","T...........=......T","TTTTTTTTTTTTTTTTTTTT"]},
+{enc:()=>true,r:["XXXXXXXXXXXXXXXXXXXX","XffffffXXXXXXffffffX","XffffffXXXXXXffffffX","XffffffffffffffffffX","XXXXXXXXffXXXXXXXXXX","XffffffffffffffffffX","XffffXXXXXXXXffffffX","XffffXffffffXffffffX","XffffXffffffXffffffX","XffffffffffffffffffX","XXXXXXXXXUUXXXXXXXXX"]}];
+const FOE={s:{n:'Slime',hp:16,atk:4,xp:6,g:4,k:'s'},b:{n:'Morcego',hp:14,atk:6,xp:8,g:5,k:'b'},o:{n:'Goblin',hp:26,atk:7,xp:13,g:9,k:'o'},K:{n:'Rei Slime',hp:80,atk:11,xp:60,g:100,k:'K',boss:1}};
+let sc='title',sub='free',msgs=[],after=null,P,E,en,ch,cur=0,t=0,fr=0,nm=0,hit=-999;const held={};
+function mkE(){E=[[{x:8,y:5,k:'n',c:'#7a3ab0',h:'#ddd',f:0,s:()=>P.q==0?(P.q=1,P.pots+=2,['Jovem herói! O Rei Slime tomou a caverna ao norte e assusta nossa vila.','Derrote-o e Eldoria estará salva. Leve estas 2 Poções!']):P.q==1?['A caverna fica no canto nordeste da vila. Cuide-se, herói!']:['Você salvou Eldoria! Os bardos cantarão seu nome para sempre!']},
+{x:16,y:4,k:'n',c:'#8a8f99',h:'#4a2a10',f:1,s:()=>['Alto! A Caverna dos Slimes é perigosa. Descanse na pousada antes de entrar.','Dica: Fogo gasta 3 PM, mas causa muito dano.']},
+{x:4,y:7,k:'n',c:'#d05a8a',h:'#e0a030',f:0,s:()=>['Dizem que há um baú com tesouro numa sala secreta da caverna.','A sala fica no meio do corredor. A entrada é por baixo!']}],
+[{x:8,y:7,k:'c'},{x:16,y:2,k:'b',boss:1}]]}
+const SK='eldoria-save';
+function save(){try{localStorage.setItem(SK,JSON.stringify({P,g:E.map(a=>a.map(e=>({gone:e.gone,open:e.open})))}))}catch(e){}}
+function hasSave(){try{return !!localStorage.getItem(SK)}catch(e){return false}}
+function load(){try{const s=JSON.parse(localStorage.getItem(SK));if(!s||!s.P)return false;P=s.P;mkE();s.g.forEach((a,i)=>a.forEach((e,j)=>Object.assign(E[i][j],e)));return true}catch(e){return false}}
+function newGame(){P={m:0,x:12,y:7,f:3,hp:30,mhp:30,mp:10,mmp:10,atk:6,lv:1,xp:0,gold:20,pots:1,q:0};mkE();sc='map';sub='free';say(['Bem-vindo a Eldoria, herói!','Fale com o ancião da vila. Ele está perto das casas.'])}
+function say(l,cb){msgs=Array.isArray(l)?l.slice():[l];after=cb||null;sub='msg'}
+function next(){msgs.shift();if(!msgs.length){sub='free';const a=after;after=null;a&&a()}}
+function choose(p,o,cb){ch={p,o,c:0,cb};sub='choice'}
+function press(k){
+ if(sc=='title'){if(k=='a'){if(hasSave()&&load()){sc='map';sub='free';choose('Jogo salvo encontrado.',['Continuar','Novo jogo'],i=>{if(i==1)newGame()})}else newGame()}return}
+ if(sc=='end'){if(k=='a')sc='title';return}
+ if(sub=='msg'){if(k=='a'||k=='b')next();return}
+ if(sub=='choice'){if(k=='up')ch.c=(ch.c+ch.o.length-1)%ch.o.length;if(k=='down')ch.c=(ch.c+1)%ch.o.length;if(k=='a'||k=='b'){const c=ch;ch=null;sub='free';c.cb(k=='a'?c.c:-1)}return}
+ if(sc=='battle'){if(sub=='menu'){if(k=='up')cur=(cur+3)%4;if(k=='down')cur=(cur+1)%4;if(k=='a')act(cur)}return}
+ if(sc=='map'&&sub=='free'&&k=='a')interact()}
+function ents(){return E[P.m].filter(e=>!e.gone)}
+const DX=[0,-1,1,0],DY=[1,0,0,-1];
+function step(d){P.f=d;const nx=P.x+DX[d],ny=P.y+DY[d],r=M[P.m].r;
+ if(ny<0||ny>=r.length||nx<0||nx>=20)return;const c=r[ny][nx];
+ if(!'.=fDCU'.includes(c)||ents().some(e=>e.x==nx&&e.y==ny))return;
+ P.x=nx;P.y=ny;fr^=1;
+ if(c=='D'){P.y++;if(nx==4)choose('Pousada: dormir por 10 moedas?',['Dormir','Sair'],i=>{if(i==0){if(P.gold<10)say('Moedas insuficientes.');else{P.gold-=10;P.hp=P.mhp;P.mp=P.mmp;save();say('Você descansa. PV e PM restaurados!')}}});else shop()}
+ else if(c=='C'){P.m=1;P.x=9;P.y=9;P.f=3;say('Você entra na Caverna dos Slimes...')}
+ else if(c=='U'){P.m=0;P.x=17;P.y=4;P.f=0}
+ else if('.f'.includes(c)&&M[P.m].enc(P.y)&&R(1,9)==1){const q=P.m?(R(0,1)?'b':'o'):(R(1,10)<=7||P.lv<2?'s':'o');battle(FOE[q])}}
+function shop(){choose(`Loja: Poção custa 10 moedas. Você tem ${P.gold}.`,['Comprar Poção','Sair'],i=>{if(i==0){if(P.gold<10)say('Moedas insuficientes.',shop);else{P.gold-=10;P.pots++;save();say('Você comprou uma Poção!',shop)}}})}
+function interact(){const e=ents().find(e=>e.x==P.x+DX[P.f]&&e.y==P.y+DY[P.f]);if(!e)return;
+ if(e.k=='n'){e.f=[3,2,1,0][P.f];say(e.s())}
+ else if(e.k=='c'){if(e.open)say('O baú está vazio.');else{e.open=1;P.pots+=3;P.gold+=20;save();say('Você achou 3 Poções e 20 moedas!')}}
+ else say(['Grrrr... Quem ousa invadir meu reino?!'],()=>battle(FOE.K))}
+function battle(d){en={...d};sc='battle';cur=0;say(`${en.n} apareceu!`,()=>sub='menu')}
+function act(i){sub='free';
+ if(i==0){const d=P.atk+R(0,3);en.hp-=d;hit=t;say(`Você ataca! ${d} de dano em ${en.n}.`,after1)}
+ else if(i==1){if(P.mp<3){say('PM insuficiente!',()=>sub='menu');return}P.mp-=3;const d=10+P.lv*2+R(0,3);en.hp-=d;hit=t;say(`Você lança Fogo! ${d} de dano.`,after1)}
+ else if(i==2){if(!P.pots){say('Você não tem Poções!',()=>sub='menu');return}P.pots--;P.hp=Math.min(P.mhp,P.hp+25);say('Você usa uma Poção e recupera 25 PV.',foeTurn)}
+ else{if(en.boss){say('Não há como fugir do Rei Slime!',foeTurn);return}if(Math.random()<.6)say('Você fugiu!',()=>{sc='map';save()});else say('Não conseguiu fugir!',foeTurn)}}
+const after1=()=>en.hp<=0?victory():foeTurn();
+function foeTurn(){const d=Math.max(1,en.atk+R(-1,2));P.hp=Math.max(0,P.hp-d);say(`${en.n} ataca! ${d} de dano.`,()=>P.hp<=0?over():sub='menu')}
+function victory(){const e=en,l=[`${e.n} foi derrotado!`,`Ganhou ${e.xp} XP e ${e.g} moedas.`];P.xp+=e.xp;P.gold+=e.g;
+ while(P.xp>=P.lv*14){P.xp-=P.lv*14;P.lv++;P.mhp+=8;P.mmp+=3;P.atk+=2;P.hp=P.mhp;P.mp=P.mmp;l.push(`Subiu para o nível ${P.lv}! PV e PM restaurados.`)}
+ say(l,()=>{sc='map';save();if(e.boss){E[1].find(b=>b.boss).gone=1;P.q=2;save();say(['O Rei Slime se desfez em gosma...','A paz voltou a Eldoria! Volte à vila e fale com o ancião.'])}})}
+function over(){say(['Você desmaiou...','Alguém o levou de volta à vila.'],()=>{sc='map';P.m=0;P.x=4;P.y=5;P.f=0;P.hp=P.mhp;P.mp=P.mmp;P.gold>>=1;save()})}
+function win(a,b,w,h){const q=g.createLinearGradient(0,b,0,b+h);q.addColorStop(0,'#2a3ec0');q.addColorStop(1,'#0a1160');g.fillStyle=q;g.fillRect(a,b,w,h);g.strokeStyle='#e8ecff';g.lineWidth=2;g.strokeRect(a+1,b+1,w-2,h-2);g.strokeStyle='#6a78d8';g.lineWidth=1;g.strokeRect(a+3.5,b+3.5,w-7,h-7)}
+function txt(s,a,b,c){g.fillStyle='#000';g.fillText(s,a+1,b+1);g.fillStyle=c||'#fff';g.fillText(s,a,b)}
+function wrap(s,w){const o=[];let l='';for(const d of s.split(' ')){const q=l?l+' '+d:d;if(g.measureText(q).width>w&&l){o.push(l);l=d}else l=q}o.push(l);return o}
+function tile(c,x,y){const X=x*T,Y=y*T,f=(k,a,b,w,h)=>{g.fillStyle=k;g.fillRect(X+a,Y+b,w,h)};
+ if(c=='X'){f('#2a2530',0,0,16,16);f('#3a3342',2,2,5,4);f('#3a3342',9,9,5,5);return}
+ if(c=='f'||c=='U'){f('#6e6660',0,0,16,16);f('#7d746d',3,4,3,2);f('#5d5651',10,11,3,2);if(c=='U'){f('#000',0,0,16,16);for(let i=0;i<4;i++)f('#4a4440',0,i*4,16,2)}return}
+ if(c=='~'){f('#3b6fd1',0,0,16,16);f('#6a9af0',(x*5+(t/400|0))%12+2,(y*7+3)%12+2,4,1);return}
+ if(c=='='){f('#c9a46a',0,0,16,16);f('#b38d55',3,5,2,2);f('#b38d55',10,11,3,2);return}
+ if(c=='^'){f('#b3342c',0,0,16,16);for(let i=0;i<16;i+=4)f('#8c2620',0,i,16,1);return}
+ if(c=='#'||c=='D'){f('#d8c9a6',0,0,16,16);f('#bfae88',0,7,16,1);f('#bfae88',8,0,1,7);if(c=='D'){f('#6b3f1d',3,2,10,14);f('#f5c518',10,9,2,2)}else if((x+y)%2)f('#4a7ac0',5,3,6,5);return}
+ f(c=='C'?'#4a6a3a':'#4f9a3a',0,0,16,16);f('#5cae44',(x*7)%12,(y*5)%12+2,2,2);
+ if(c=='C'){f('#555',1,1,14,15);f('#000',3,5,10,11)}
+ if(c=='T'){f('#5a3a1a',7,10,3,6);g.fillStyle='#1f6a2c';g.beginPath();g.arc(X+8,Y+7,7,0,7);g.fill();f('#2f8a3c',4,3,4,3)}}
+function spr(px,py,c1,c2,f,w){const o=w?1:0;g.fillStyle='rgba(0,0,0,.25)';g.fillRect(px+3,py+13,10,3);g.fillStyle='#3a2a1a';g.fillRect(px+4,py+12,3,3-o);g.fillRect(px+9,py+12,3,2+o);g.fillStyle=c1;g.fillRect(px+4,py+7,8,6);g.fillStyle='#f0c9a0';g.fillRect(px+4,py+1,8,7);g.fillStyle=c2;g.fillRect(px+4,py,8,f==3?6:3);g.fillStyle='#111';
+ if(f==0){g.fillRect(px+5,py+5,2,2);g.fillRect(px+9,py+5,2,2)}if(f==1)g.fillRect(px+4,py+5,2,2);if(f==2)g.fillRect(px+10,py+5,2,2)}
+function ent(e){const X=e.x*T,Y=e.y*T;if(e.k=='n')spr(X,Y,e.c,e.h,e.f,0);else if(e.k=='c'){g.fillStyle='#7a4a1a';g.fillRect(X+2,Y+6,12,9);g.fillStyle=e.open?'#2a1a0a':'#9a6a2a';g.fillRect(X+2,Y+(e.open?3:5),12,4);g.fillStyle='#f5c518';g.fillRect(X+7,Y+9,2,3)}
+ else{g.fillStyle='#8a4ad0';g.beginPath();g.ellipse(X+8,Y+9,8,7,0,0,7);g.fill();g.fillStyle='#f5c518';g.fillRect(X+3,Y,10,3);g.fillStyle='#fff';g.fillRect(X+4,Y+7,3,3);g.fillRect(X+9,Y+7,3,3)}}
+function foe(k){const b=Math.sin(t/300)*3,B=(c,x,y,rx,ry)=>{g.fillStyle=c;g.beginPath();g.ellipse(x,y,rx,ry,0,0,7);g.fill()};g.save();g.translate(160,84+b);
+ if(k=='s'||k=='K'){if(k=='K')g.scale(1.6,1.6);B(k=='K'?'#8a4ad0':'#4ad0a0',0,6,30,22);B('rgba(255,255,255,.35)',-12,-6,8,5);B('#fff',-10,2,6,7);B('#fff',10,2,6,7);B('#111',-9,4,3,4);B('#111',11,4,3,4);if(k=='K'){g.fillStyle='#f5c518';g.beginPath();g.moveTo(-14,-14);g.lineTo(-10,-30);g.lineTo(-4,-16);g.lineTo(0,-32);g.lineTo(4,-16);g.lineTo(10,-30);g.lineTo(14,-14);g.fill()}}
+ else if(k=='b'){const w=Math.sin(t/90)*10;g.fillStyle='#2a1f40';g.beginPath();g.moveTo(8,0);g.lineTo(44,-14+w);g.lineTo(34,10);g.lineTo(8,10);g.moveTo(-8,0);g.lineTo(-44,-14+w);g.lineTo(-34,10);g.lineTo(-8,10);g.fill();B('#3d2e5c',0,2,14,16);B('#f33',-5,-2,3,3);B('#f33',5,-2,3,3)}
+ else{g.fillStyle='#5a9a3a';g.fillRect(-16,-28,32,28);g.beginPath();g.moveTo(-16,-20);g.lineTo(-30,-26);g.lineTo(-16,-8);g.moveTo(16,-20);g.lineTo(30,-26);g.lineTo(16,-8);g.fill();g.fillStyle='#7a5a2a';g.fillRect(-18,0,36,34);g.fillStyle='#ffd23f';g.fillRect(-10,-20,6,5);g.fillRect(4,-20,6,5);g.fillStyle='#111';g.fillRect(-8,-18,2,3);g.fillRect(6,-18,2,3);g.fillStyle='#3a2a1a';g.fillRect(-8,-8,16,3);g.fillStyle='#6b4a1a';g.fillRect(24,-10,6,40)}
+ g.restore()}
+function drawMap(){const m=M[P.m],oy=(240-m.r.length*T)/2;g.fillStyle='#000';g.fillRect(0,0,320,240);g.save();g.translate(0,oy);m.r.forEach((row,y)=>[...row].forEach((c,x)=>tile(c,x,y)));ents().forEach(ent);spr(P.x*T,P.y*T,'#2f5fd0','#5a3a1a',P.f,fr);g.restore();
+ win(2,2,150,28);txt(`Nv${P.lv} PV${P.hp}/${P.mhp}`,10,9);txt(`PM${P.mp}/${P.mmp} ${P.gold}g`,10,20)}
+function drawBattle(){const q=g.createLinearGradient(0,0,0,240);q.addColorStop(0,'#10163a');q.addColorStop(.5,'#2a3f6a');q.addColorStop(.5,'#2c5a3a');q.addColorStop(1,'#16301f');g.fillStyle=q;g.fillRect(0,0,320,240);
+ if(en.hp>0&&(t-hit>300||(t/60|0)%2))foe(en.k);
+ txt(en.n,8,8);g.fillStyle='#000';g.fillRect(8,20,102,8);g.fillStyle='#e04040';g.fillRect(9,21,100*Math.max(0,en.hp)/FOE[en.k].hp,6);
+ win(204,168,112,68);txt('Herói',216,178);txt(`Nv ${P.lv}`,216,190);txt(`PV ${P.hp}/${P.mhp}`,216,202);txt(`PM ${P.mp}/${P.mmp}`,216,214)}
+function drawTitle(){const q=g.createLinearGradient(0,0,0,240);q.addColorStop(0,'#0a0f3a');q.addColorStop(1,'#3a2a5a');g.fillStyle=q;g.fillRect(0,0,320,240);g.fillStyle='#fff';for(let i=0;i<30;i++)g.fillRect((i*97)%320,(i*53)%110,1,1);
+ g.fillStyle='#14102a';g.fillRect(100,130,120,110);for(let i=0;i<5;i++)g.fillRect(100+i*26,118,16,14);g.fillRect(140,100,40,40);g.fillRect(140,92,8,10);g.fillRect(172,92,8,10);g.fillStyle='#f5c518';g.fillRect(155,150,10,14);
+ g.font='16px "Eldoria Pixel","Press Start 2P",monospace';g.textAlign='center';txt('LENDA DE',160,28,'#f5c518');txt('ELDORIA',160,52,'#f5c518');g.font=FT;if((t/500|0)%2)txt('Pressione Z ou toque em A',160,200);g.textAlign='left'}
+function drawEnd(){g.fillStyle='#0a0f3a';g.fillRect(0,0,320,240);g.font='16px "Eldoria Pixel","Press Start 2P",monospace';g.textAlign='center';txt('FIM',160,70,'#f5c518');g.font=FT;txt('Você salvou Eldoria!',160,110);txt(`Nível ${P.lv}  Moedas ${P.gold}`,160,130);txt('Toque em A para recomeçar',160,180);g.textAlign='left'}
+function drawUI(){const bt=sc=='battle',w=bt?196:312,h=68,y=bt?168:168;
+ if(sub=='msg'){win(4,y,w,h);g.textBaseline='top';wrap(msgs[0],w-20).slice(0,5).forEach((l,i)=>txt(l,14,y+9+i*11));if((t/400|0)%2)txt('▼',w-8,y+h-16)}
+ else if(sub=='choice'){win(4,y,w,h);wrap(ch.p,w-20).slice(0,3).forEach((l,i)=>txt(l,14,y+8+i*11));ch.o.forEach((o,i)=>txt((i==ch.c?'▶ ':'  ')+o,14,y+44+i*11,i==ch.c?'#ffe066':'#fff'))}
+ else if(sub=='menu'){win(4,y,w,h);['Atacar','Fogo (3 PM)',`Poção x${P.pots}`,'Fugir'].forEach((o,i)=>txt((i==cur?'▶ ':'  ')+o,14,y+9+i*14,i==cur?'#ffe066':'#fff'))}}
+function loop(ts){t=ts;g.font=FT;g.textBaseline='top';
+ if(sc=='map'&&sub=='free'&&ts>nm){const d=held.up?3:held.down?0:held.left?1:held.right?2:-1;if(d>=0){step(d);nm=ts+140}}
+ if(sc=='title')drawTitle();else if(sc=='end')drawEnd();else{sc=='battle'?drawBattle():drawMap();drawUI()}
+ requestAnimationFrame(loop)}
+const KM={ArrowUp:'up',w:'up',ArrowDown:'down',s:'down',ArrowLeft:'left',a:'left',ArrowRight:'right',d:'right',z:'a',Enter:'a',' ':'a',x:'b',Escape:'b'};
+addEventListener('keydown',e=>{const k=KM[e.key.length>1?e.key:e.key.toLowerCase()];if(!k)return;e.preventDefault();if(e.repeat)return;held[k]=1;press(k)});
+addEventListener('keyup',e=>{const k=KM[e.key.length>1?e.key:e.key.toLowerCase()];if(k)held[k]=0});
+document.querySelectorAll('button[data-k]').forEach(b=>{const k=b.dataset.k;b.addEventListener('pointerdown',e=>{e.preventDefault();held[k]=1;press(k)});['pointerup','pointerleave','pointercancel'].forEach(v=>b.addEventListener(v,()=>{held[k]=0}))});
+(document.fonts&&document.fonts.load?document.fonts.load(FT).catch(()=>{}):Promise.resolve()).then(()=>requestAnimationFrame(loop));
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+</script></body></html>
